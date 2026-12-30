@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #19232b;
+  --color-muted: #52606a;
+  --color-rust: #116557;
+  --color-card: #fff;
+  --color-line: #e3e8eb;
+  --color-peach: #e5f2ed;
+  --color-surface: #f2f5f6;
+  --color-action: #1e5abd;
+}
+
+@keyframes arrive {
+  0% { transform: translateY(-18%) scale(.9, 1.12); }
+  66% { transform: translateY(2%) scale(1.1,.85); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.035); }
+}
+@keyframes tail {
+  0%, 71%, 91%, 100% { transform: rotate(0); }
+  78%, 86% { transform: rotate(-9deg); }
+  82% { transform: rotate(5deg); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8%); }
+  40%, 80% { transform: translateX(8%); }
+}
+@keyframes sheet {
+  0% { transform: translateY(102%); opacity: .65; }
+  51% { transform: translateY(-8px); opacity: 1; }
+  75% { transform: translateY(2px); }
+  100% { transform: translateY(0); }
+}
+@keyframes tile-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-8%); }
+  42% { transform: translateX(7%); }
+  62% { transform: translateX(-4%); }
+  80% { transform: translateX(2%); }
+}
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  18% { opacity: 1; }
+  64% { opacity: 1; transform: translate(var(--p-x), var(--p-y)) rotate(var(--p-turn)); }
+  100% { opacity: 0; transform: translate(var(--p-x), calc(var(--p-y) + 31px)) rotate(calc(var(--p-turn) + 55deg)) scale(.75); }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #f7f8fa;
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) { cursor: pointer; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .app-shell {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--safe-bottom);
+  }
+  .app-header { padding-top: var(--safe-top); }
+  .puzzle-grid { grid-area: puzzle; }
+  .board-top { grid-area: top; }
+  .rule-strip { grid-area: rules; margin-bottom: 7px; }
+  .board-notice { grid-area: notice; }
+  .board-actions { grid-area: actions; }
+  .board-card {
+    display: grid;
+    grid-template-areas: 'top' 'rules' 'puzzle' 'notice';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 840px) {
+    .play-main { --board: clamp(350px, calc(100dvh - 246px), 590px); max-width: calc(var(--board) + 398px); padding-block: 24px; }
+    .board-actions { display: none; }
+    .play-layout { grid-template-columns: minmax(0, var(--board)) minmax(240px, 322px); justify-content: center; }
+  }
+  @media (min-width: 840px) and (max-height: 700px) {
+    .play-main { padding-block: 14px; }
+    .game-aside > section { padding: 10px 14px; }
+    .game-aside > section + section { margin-top: 8px; }
+  }
+  @media (min-width: 840px) and (max-height: 655px) {
+    .game-aside .daily-card { display: none; }
+  }
+  @media (max-width: 839px) {
+    .game-aside { display: none; }
+    .app-header {
+      padding-top: max(56px, var(--safe-top));
+      padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    }
+    .app-shell { padding-bottom: calc(67px + var(--safe-bottom)); }
+    .play-shell { display: flex; flex-direction: column; height: 100dvh; overflow: clip; padding-bottom: calc(56px + var(--safe-bottom)); }
+    .play-main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 14px 8px 0; }
+    .play-layout { flex: 1; min-height: 0; container-type: size; place-items: center; grid-template-columns: minmax(0, 1fr); }
+    .board-card { --card-chrome: 161px; width: min(100%, 510px); padding-inline: 6px; }
+    .board-card .puzzle-grid { width: min(100%, max(96px, calc(100cqh - var(--card-chrome)))); justify-self: center; }
+    .board-card:has(.board-notice [role]) { --card-chrome: 177px; }
+    .board-notice:has([role]) { min-height: 48px; }
+    .board-actions {
+      position: fixed;
+      z-index: 20;
+      inset: auto 0 0;
+      width: min(100%, 510px);
+      margin-inline: auto;
+      padding: 5px 12px calc(7px + var(--safe-bottom));
+      background: #f7f8faed;
+      backdrop-filter: blur(14px);
+    }
+  }
+  @media (max-width: 639px) and (max-height: 715px) {
+    .play-main { padding-top: 8px; }
+    .board-top { margin-bottom: 6px; }
+    .board-card { padding-block: 9px; }
+  }
+  @media (max-width: 420px) and (max-height: 715px) {
+    .grid-size { display: none; }
+    .board-card { --card-chrome: 139px; }
+    .board-card:has(.board-notice [role]) { --card-chrome: 197px; }
+    .board-notice:not(:has([role])) { display: none; }
+  }
+  @media (max-width: 839px) and (max-height: 520px) and (orientation: landscape) {
+    .play-shell header > div { min-height: 48px; }
+    .play-main { max-width: 560px; padding-block: 4px 0; }
+    .board-card, .board-card:has(.board-notice [role]) {
+      --landscape-board: min(53vw, max(80px, calc(100cqh - 65px)));
+      --landscape-side: min(175px, calc((100% - var(--landscape-board)) / 2 - 18px));
+      width: 100%;
+      grid-template-areas: 'rules' 'puzzle';
+      padding: 6px;
+    }
+    .board-card .puzzle-grid { width: var(--landscape-board); }
+    .rule-strip { margin-bottom: 5px; }
+    .rule-strip > li { flex-direction: row; padding-block: 2px; }
+    .board-top {
+      position: absolute;
+      grid-area: auto;
+      top: 52px;
+      right: calc(50% + var(--landscape-board) / 2 + 8px);
+      width: var(--landscape-side);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      padding: 0;
+      margin: 0;
+    }
+    .board-top > div { margin-left: 0; }
+    .board-notice, .board-notice:has([role]) { position: absolute; grid-area: auto; inset: 48px auto auto calc(50% + var(--landscape-board) / 2 + 8px); width: var(--landscape-side); margin: 0; transform: none; }
+    .board-actions { width: min(100%, 420px); }
+  }
+}
