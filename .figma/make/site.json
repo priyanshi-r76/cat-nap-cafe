@@ -1,0 +1,10 @@
+{
+  "description": "Solve cozy cat-placement puzzles by row, column, and room, earn stars, track daily streaks, and decorate a charming night café.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
